@@ -179,8 +179,18 @@ foreach ($mod in $manifest.mods) {
     Write-Host "Требуют обновления: $($modsToUpdate.Count)" -ForegroundColor Cyan
     return $modsToUpdate
 }
+function Get-UpdaterManifest {
+    $url = "https://raw.githubusercontent.com/$($settings.owner)/$($settings.repo)/$($settings.branch)/updater-manifest.json"
+
+    try {
+        return Invoke-RestMethod -Uri $url -TimeoutSec 30
+    }
+    catch {
+        Write-Host "Не удалось проверить версию апдейтера." -ForegroundColor Yellow
+        return $null
+    }
+}
 function Show-Menu {
-    Clear-Host
     Write-Host "==============================" -ForegroundColor Cyan
     Write-Host "       ModSync Player" -ForegroundColor Cyan
     Write-Host "==============================" -ForegroundColor Cyan
@@ -196,77 +206,123 @@ function Show-Menu {
 
 Find-Minecraft
 
+$updaterManifest = Get-UpdaterManifest
+
+if ($null -ne $updaterManifest) {
+    if ([version]$updaterManifest.version -gt [version]$settings.updaterVersion) {
+        Write-Host "Доступна новая версия апдейтера: $($updaterManifest.version)" -ForegroundColor Yellow
+
+        $answer = Read-Host "Установить обновление? (Y/N)"
+
+        if ($answer -eq "Y") {
+            try {
+                $updateUrl = "https://raw.githubusercontent.com/$($settings.owner)/$($settings.repo)/$($settings.branch)/$($updaterManifest.url)"
+
+                $tempFile = Join-Path $PSScriptRoot "Updater_new.ps1"
+
+                Invoke-WebRequest -Uri $updateUrl -OutFile $tempFile -ErrorAction Stop
+
+                Write-Host "Новая версия успешно скачана!" -ForegroundColor Green$helperPath = Join-Path $PSScriptRoot "ApplyUpdate.ps1"
+
+@'
+param ($root, $oldPid, $version)
+
+Wait-Process -Id $oldPid -ErrorAction SilentlyContinue
+
+$settingsFile = Join-Path $root "settings.json"
+$settings = Get-Content $settingsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+
+Move-Item (Join-Path $root "Updater_new.ps1") (Join-Path $root "Updater.ps1") -Force
+
+$settings.updaterVersion = $version
+$settings | ConvertTo-Json -Depth 10 | Set-Content $settingsFile -Encoding UTF8
+
+Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$root\Updater.ps1`""
+'@ | Set-Content -LiteralPath $helperPath -Encoding UTF8
+
+Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$helperPath`" -root `"$PSScriptRoot`" -oldPid $PID -version $($updaterManifest.version)"
+
+exit
+            }
+            catch {
+                Write-Host "Ошибка скачивания обновления: $_" -ForegroundColor Red
+            }
+        }
+    }
+        else {
+        Write-Host "Апдейтер актуален." -ForegroundColor Green
+    }
+}
+
 while ($true) {
     Show-Menu
     $choice = Read-Host "Выбери пункт"
 
     switch ($choice) {
         "1" {
-    $remoteManifest = Get-RemoteManifest
+            $remoteManifest = Get-RemoteManifest
 
-    if ($null -ne $remoteManifest) {
-        Write-Host "Манифест успешно загружен!" -ForegroundColor Green
-        Write-Host "Версия сборки: $($remoteManifest.version)" -ForegroundColor Cyan
-        Write-Host "Количество модов: $($remoteManifest.mods.Count)"
-        Write-Host ""
-        Write-Host "Проверка состояния модов..." -ForegroundColor Cyan
+            if ($null -ne $remoteManifest) {
+                Write-Host "Манифест успешно загружен!" -ForegroundColor Green
+                Write-Host "Версия сборки: $($remoteManifest.version)" -ForegroundColor Cyan
+                Write-Host "Количество модов: $($remoteManifest.mods.Count)"
+                Write-Host "Проверка состояния модов..." -ForegroundColor Cyan
 
-        $modsToUpdate = @(Test-InstalledMods $remoteManifest)
+                $modsToUpdate = @(Test-InstalledMods $remoteManifest)
 
-        if ($modsToUpdate.Count -eq 0) {
-            Write-Host "Сборка актуальна!" -ForegroundColor Green
-        }
-        else {
-            Write-Host ""
-            Write-Host "Доступны обновления: $($modsToUpdate.Count)" -ForegroundColor Yellow
-            Write-Host "Список модов для установки:" -ForegroundColor Cyan
+                if ($modsToUpdate.Count -eq 0) {
+                    Write-Host "Сборка актуальна!" -ForegroundColor Green
+                }
+                else {
+                    Write-Host "Доступны обновления: $($modsToUpdate.Count)" -ForegroundColor Yellow
 
-            foreach ($mod in $modsToUpdate) {
-                Write-Host "- $($mod.fileName)"
-            }
+                    foreach ($mod in $modsToUpdate) {
+                        Write-Host "- $($mod.fileName)"
+                    }
 
-            Write-Host ""
-            $confirm = Read-Host "Установить обновления? (Д/Н)"
+                    $confirm = Read-Host "Установить обновления? (Д/Н)"
 
-            if ($confirm -match '^[Дд]$') {
-                foreach ($mod in $modsToUpdate) {
-                    Download-Mod $mod
+                    if ($confirm -match '^[Дд]$') {
+                        foreach ($mod in $modsToUpdate) {
+                            Download-Mod $mod
+                        }
+                    }
+                    else {
+                        Write-Host "Установка отменена." -ForegroundColor Yellow
+                    }
                 }
             }
-            else {
-                Write-Host "Установка отменена." -ForegroundColor Yellow
-            }
-        }
-    }
 
-    Pause-Menu
-}
+            Pause-Menu
+        }
+
         "2" {
             Test-InstalledMods
             Pause-Menu
-        }"3" {
-    $logPath = Join-Path $settings.minecraftPath "ModSync\updates.log"
+        }
 
-    Write-Host "`nИстория обновлений" -ForegroundColor Cyan
-    Write-Host "------------------------------"
+        "3" {
+            $logPath = Join-Path $settings.minecraftPath "ModSync\updates.log"
 
-    if (Test-Path -LiteralPath $logPath -PathType Leaf) {
-        Get-Content -LiteralPath $logPath
-    }
-    else {
-        Write-Host "История пока пуста." -ForegroundColor Yellow
-    }
+            Write-Host "История обновлений" -ForegroundColor Cyan
 
-    Pause-Menu
-}
-                "4" {
+            if (Test-Path -LiteralPath $logPath -PathType Leaf) {
+                Get-Content -LiteralPath $logPath
+            }
+            else {
+                Write-Host "История пока пуста." -ForegroundColor Yellow
+            }
+
+            Pause-Menu
+        }
+
+        "4" {
             $excludePath = Join-Path $settings.minecraftPath "ModSync\exclude.txt"
             $excludeDir = Split-Path -Parent $excludePath
 
             New-Item -ItemType Directory -Path $excludeDir -Force | Out-Null
 
-            Write-Host "`nИсключения ModSync" -ForegroundColor Cyan
-            Write-Host "------------------------------"
+            Write-Host "Исключения ModSync" -ForegroundColor Cyan
 
             if (Test-Path -LiteralPath $excludePath) {
                 $excludedMods = @(Get-Content -LiteralPath $excludePath)
@@ -282,64 +338,51 @@ while ($true) {
                 Write-Host "Список исключений пуст."
             }
 
-$action = Read-Host "`n1 - Добавить исключение, 2 - Удалить исключение, Enter - Назад"
+            $action = Read-Host "1 - Добавить, 2 - Удалить, Enter - Назад"
 
-if ($action -eq "1") {
-    $fileName = Read-Host "Введи точное имя файла мода"
-    if (-not [string]::IsNullOrWhiteSpace($fileName)) {
-        if ($excludedMods -notcontains $fileName) {
-            Add-Content -LiteralPath $excludePath -Value $fileName -Encoding UTF8
-            Write-Host "Мод добавлен в исключения." -ForegroundColor Green
-        }
-        else {
-            Write-Host "Этот мод уже в исключениях." -ForegroundColor Yellow
-        }
-    }
-}
-elseif ($action -eq "2") {
-    $fileName = Read-Host "Введи точное имя файла мода для удаления"
-    if ($excludedMods -contains $fileName) {
-        $excludedMods = @($excludedMods | Where-Object { $_ -ne $fileName })
-        Set-Content -LiteralPath $excludePath -Value $excludedMods -Encoding UTF8
-        Write-Host "Мод удалён из исключений." -ForegroundColor Green
-    }
-    else {
-        Write-Host "Такого мода нет в исключениях." -ForegroundColor Yellow
-    }
-}
+            if ($action -eq "1") {
+                $fileName = Read-Host "Введи точное имя файла мода"
 
-Pause-Menu
-}
+                if (-not [string]::IsNullOrWhiteSpace($fileName)) {
+                    if ($excludedMods -notcontains $fileName) {
+                        Add-Content -LiteralPath $excludePath -Value $fileName -Encoding UTF8
+                        Write-Host "Мод добавлен." -ForegroundColor Green
+                    }
+                    else {
+                        Write-Host "Этот мод уже в исключениях."
+                    }
+                }
+            }
+            elseif ($action -eq "2") {
+                $fileName = Read-Host "Введи имя файла для удаления"
+
+                if ($excludedMods -contains $fileName) {
+                    $excludedMods = @($excludedMods | Where-Object { $_ -ne $fileName })
+                    Set-Content -LiteralPath $excludePath -Value $excludedMods -Encoding UTF8
+                    Write-Host "Мод удалён из исключений."
+                }
+                else {
+                    Write-Host "Такого мода нет в исключениях."
+                }
+            }
+
+            Pause-Menu
+        }
+
+        "5" {
+            Write-Host "ModSync Player"
+            Write-Host "Версия: $($settings.updaterVersion)"
+            Write-Host "Minecraft: $($settings.minecraftPath)"
+            Pause-Menu
+        }
+
         "0" {
             exit 0
         }
-        "5" {
-    Clear-Host
-    Write-Host "================================" -ForegroundColor Cyan
-    Write-Host "          ModSync Player" -ForegroundColor Cyan
-    Write-Host "================================" -ForegroundColor Cyan
-    Write-Host ""
-    Write-Host "Версия программы: $($settings.updaterVersion)"
-    Write-Host "Minecraft: $($settings.minecraftPath)"
-    Write-Host ""
-    Write-Host "Возможности:" -ForegroundColor Yellow
-    Write-Host "- Проверка обновлений модов"
-    Write-Host "- Проверка целостности файлов SHA256"
-    Write-Host "- Автоматическая установка модов"
-    Write-Host "- Создание резервных копий"
-    Write-Host "- История обновлений"
-    Write-Host "- Список исключений"
-    Write-Host ""
-    Write-Host "ModSync Player - обновление модов Minecraft Forge."
-    Write-Host ""
-    Pause-Menu
-}
+
         default {
-            Write-Host "Этот раздел пока не подключён." -ForegroundColor Yellow
+            Write-Host "Неизвестный пункт." -ForegroundColor Yellow
             Pause-Menu
         }
     }
 }
-
-
-
