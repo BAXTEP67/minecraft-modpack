@@ -241,6 +241,7 @@ $settings.updaterVersion = $version
 $settings | ConvertTo-Json -Depth 10 | Set-Content $settingsFile -Encoding UTF8
 
 Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$root\Updater.ps1`""
+Remove-Item -LiteralPath $PSCommandPath -Force
 '@ | Set-Content -LiteralPath $helperPath -Encoding UTF8
 
 Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$helperPath`" -root `"$PSScriptRoot`" -oldPid $PID -version $($updaterManifest.version)"
@@ -389,3 +390,4 @@ while ($true) {
         }
     }
 }
+
