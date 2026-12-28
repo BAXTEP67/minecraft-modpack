@@ -222,7 +222,8 @@ if ($null -ne $updaterManifest) {
 
                 Invoke-WebRequest -Uri $updateUrl -OutFile $tempFile -ErrorAction Stop
 
-                Write-Host "Новая версия успешно скачана!" -ForegroundColor Green$helperPath = Join-Path $PSScriptRoot "ApplyUpdate.ps1"
+                Write-Host "Новая версия успешно скачана!" -ForegroundColor Green
+                $helperPath = Join-Path $PSScriptRoot "ApplyUpdate.ps1"
 
 @'
 param ($root, $oldPid, $version)
