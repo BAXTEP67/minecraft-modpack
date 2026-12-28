@@ -1,0 +1,211 @@
+{
+    "schemaVersion":  1,
+    "version":  "0.1.0",
+    "minecraftVersion":  "1.20.1",
+    "loader":  "Forge",
+    "minimumUpdaterVersion":  "1.0.0",
+    "publishedAtUtc":  "2026-12-28T13:21:43.4791284Z",
+    "mods":  [
+                 {
+                     "fileName":  "brimm-3.0.1.jar",
+                     "size":  9503462,
+                     "sha256":  "4334f0945b87b096f740abff59e759da98a0170483c16c5255378964b5483699",
+                     "url":  "mods/brimm-3.0.1.jar"
+                 },
+                 {
+                     "fileName":  "Camerapture-1.10.12+mc1.20.1-forge.jar",
+                     "size":  2157918,
+                     "sha256":  "d4e35231c00608f75a8155120d7e0457fae7181e2cb796f5844e550e921b04e2",
+                     "url":  "mods/Camerapture-1.10.12%2Bmc1.20.1-forge.jar"
+                 },
+                 {
+                     "fileName":  "concord_deco-2.4.0.jar",
+                     "size":  1912461,
+                     "sha256":  "0946e64cb7854543f185d0a02fa7942fa8674a8b8dc6b8d060b77a222b2980ef",
+                     "url":  "mods/concord_deco-2.4.0.jar"
+                 },
+                 {
+                     "fileName":  "curios-forge-5.14.1+1.20.1.jar",
+                     "size":  398066,
+                     "sha256":  "1e817919a35b37cf30524aaec73f0ca5130452f23f168f844854df282eb8e51f",
+                     "url":  "mods/curios-forge-5.14.1%2B1.20.1.jar"
+                 },
+                 {
+                     "fileName":  "deathblack-1_0_0_2.jar",
+                     "size":  5767,
+                     "sha256":  "4c3c6ca736f46fcb4c473be1e5d4f897b2f5fed74985d62712f6939722fb2dcf",
+                     "url":  "mods/deathblack-1_0_0_2.jar"
+                 },
+                 {
+                     "fileName":  "diegesis-forge-1.20.1-1.0.0-beta.21.jar",
+                     "size":  1428305,
+                     "sha256":  "91bdf7246498b459ed7bdef8e08a2be27e2a97edd13d49660003aac2b0372a55",
+                     "url":  "mods/diegesis-forge-1.20.1-1.0.0-beta.21.jar"
+                 },
+                 {
+                     "fileName":  "FarmersDelight-1.20.1-1.3.4.jar",
+                     "size":  3311051,
+                     "sha256":  "34f03eb671ea1ca579b00c98e4541404cb96d1a292014aed9cc5eb45ad8afbce",
+                     "url":  "mods/FarmersDelight-1.20.1-1.3.4.jar"
+                 },
+                 {
+                     "fileName":  "fcp-2_0_0.jar",
+                     "size":  94915597,
+                     "sha256":  "01b4d17de8d0b18820e4734d2c56f1cbbc56f72123aecabb183d5f4d216e2fa9",
+                     "url":  "mods/fcp-2_0_0.jar"
+                 },
+                 {
+                     "fileName":  "geckolib-forge-1.20.1-4.8.4.jar",
+                     "size":  1038209,
+                     "sha256":  "c04abba4fd354dd8c0e8a732f1f05f4dca893d2e1d962b2ab128bbd411478747",
+                     "url":  "mods/geckolib-forge-1.20.1-4.8.4.jar"
+                 },
+                 {
+                     "fileName":  "handson_delight-forge-1.20.1-1.7.1.jar",
+                     "size":  1661971,
+                     "sha256":  "d47fe91dd690809eee16bfd136e4736ba03d61c1544277e58a56565ee2157654",
+                     "url":  "mods/handson_delight-forge-1.20.1-1.7.1.jar"
+                 },
+                 {
+                     "fileName":  "InventoryLock-forge-1_20_1-1_0.jar",
+                     "size":  11209,
+                     "sha256":  "fb467823bf7d4c2c681f4d0a0017d90ddc06bdf270c3d4b999a275b887cbb95d",
+                     "url":  "mods/InventoryLock-forge-1_20_1-1_0.jar"
+                 },
+                 {
+                     "fileName":  "jei-1.20.1-forge-15.62.0.219.jar",
+                     "size":  2232177,
+                     "sha256":  "e05b2427251d26fc6d15d7af65f918d0f00b4cc317ffa22e6d83c65d4ec8ead9",
+                     "url":  "mods/jei-1.20.1-forge-15.62.0.219.jar"
+                 },
+                 {
+                     "fileName":  "kotlinforforge-4.12.0-all.jar",
+                     "size":  7442998,
+                     "sha256":  "6a66c6a68ec09f8717cdbf06883394f0ee24d7cd826b7134a0f81839e8e720ae",
+                     "url":  "mods/kotlinforforge-4.12.0-all.jar"
+                 },
+                 {
+                     "fileName":  "lexiconfig-forge-1.4.21-epic.jar",
+                     "size":  67140,
+                     "sha256":  "df5775bc100a7a01533528736b1900c710def97397bfc80c51e5158ced695540",
+                     "url":  "mods/lexiconfig-forge-1.4.21-epic.jar"
+                 },
+                 {
+                     "fileName":  "mavicaddon-1.0.0.jar",
+                     "size":  40564,
+                     "sha256":  "e4924d53e60c0a254500f1ab8a03172dc5d501218ae2bbb9b771747c0133506a",
+                     "url":  "mods/mavicaddon-1.0.0.jar"
+                 },
+                 {
+                     "fileName":  "Realistic-Nametag-forge-1.20.1-1.2.1.jar",
+                     "size":  40997,
+                     "sha256":  "a89059abe07e11e632828b7e898b6aa372303ac3afd9c560be497e177a034d5c",
+                     "url":  "mods/Realistic-Nametag-forge-1.20.1-1.2.1.jar"
+                 },
+                 {
+                     "fileName":  "skyfront-1.20.1-1.6.0-goldbounty.jar",
+                     "size":  14071122,
+                     "sha256":  "9448e7ab0eb456e0cf156f94e9017f764c9c60f8db412bda350214b76a8d499f",
+                     "url":  "mods/skyfront-1.20.1-1.6.0-goldbounty.jar"
+                 },
+                 {
+                     "fileName":  "superbwarfare-0.8.9.1-hotfix-mc1.20.1-993063bed-all.jar",
+                     "size":  42162514,
+                     "sha256":  "3aaf4c239bc0fb31f9217927a44d74071d904d1dd03c5308ca3395ecd67d86dc",
+                     "url":  "mods/superbwarfare-0.8.9.1-hotfix-mc1.20.1-993063bed-all.jar"
+                 },
+                 {
+                     "fileName":  "tacticalphone-1.3.0.jar",
+                     "size":  673647,
+                     "sha256":  "ae5c4924ce1c7221390b345c492378f746d62d3444c90e3986f04658dc6fa755",
+                     "url":  "mods/tacticalphone-1.3.0.jar"
+                 },
+                 {
+                     "fileName":  "tacz-forge-1.20.1-1.2.0-hotfix2.jar",
+                     "size":  68743903,
+                     "sha256":  "02c527ba47e90c455f2c6b49407b59bf9235c41d23797de427975695a198e47a",
+                     "url":  "mods/tacz-forge-1.20.1-1.2.0-hotfix2.jar"
+                 },
+                 {
+                     "fileName":  "teamchat-1.1.0.jar",
+                     "size":  10008,
+                     "sha256":  "bf1c338967473115000859f826a4d97936054a81a2dada81435bb776ee187123",
+                     "url":  "mods/teamchat-1.1.0.jar"
+                 },
+                 {
+                     "fileName":  "teamcrash-1.0.0.jar",
+                     "size":  5077,
+                     "sha256":  "973a71d104012b9dbc0fa0dae4f2a310b86b01805b13ec0fba4b69cf49357356",
+                     "url":  "mods/teamcrash-1.0.0.jar"
+                 },
+                 {
+                     "fileName":  "teamlathe-1.0.0.jar",
+                     "size":  25224,
+                     "sha256":  "122a2da303c1a2ff3a13ddab3fba8848471b88e80dd5636a4da6259a76845e58",
+                     "url":  "mods/teamlathe-1.0.0.jar"
+                 },
+                 {
+                     "fileName":  "teamoil-1.1.0.jar",
+                     "size":  28138,
+                     "sha256":  "2d091f6c6ca2d7f42b8c1abbd109dbeededa4b9c7fdf9a651fef5cb5e5032de8",
+                     "url":  "mods/teamoil-1.1.0.jar"
+                 },
+                 {
+                     "fileName":  "teamrank-forge-1.20.1-1.0.0.jar",
+                     "size":  152981,
+                     "sha256":  "d5f3df3947ff364a1138dcfa82dda79bfcf268e17e4ce483fbb4038e29fa6786",
+                     "url":  "mods/teamrank-forge-1.20.1-1.0.0.jar"
+                 },
+                 {
+                     "fileName":  "teamscapture-1.1.0.jar",
+                     "size":  28952,
+                     "sha256":  "f888f92b868a98e65c0afe8d0e5fd3f4ff6333b57d0e7e3d69af2b3a6b503a47",
+                     "url":  "mods/teamscapture-1.1.0.jar"
+                 },
+                 {
+                     "fileName":  "teamsectors-1.0.1.jar",
+                     "size":  21097,
+                     "sha256":  "0ac58bb901a197199db33877cb7ac96707050f1f3c47b45db4351f17de2f018b",
+                     "url":  "mods/teamsectors-1.0.1.jar"
+                 },
+                 {
+                     "fileName":  "TeamSelect-forge-1.20.1-1.6.5-rebels.jar",
+                     "size":  25583964,
+                     "sha256":  "d87e028776c7fd7efcb788e31dbc551459333cb8e9dc8da344aeb09573808e7d",
+                     "url":  "mods/TeamSelect-forge-1.20.1-1.6.5-rebels.jar"
+                 },
+                 {
+                     "fileName":  "teamshop-1.4.0.jar",
+                     "size":  100327,
+                     "sha256":  "c7eb78dccd0dbabefa26e4964cc841e421300f70512fe4db1f5120b6c4ac8385",
+                     "url":  "mods/teamshop-1.4.0.jar"
+                 },
+                 {
+                     "fileName":  "TeamsHUD-forge-1.20.1-4.jar",
+                     "size":  133740,
+                     "sha256":  "a0afbc91c87e1389fdaae420ae7d8a54bcad7a9280fc6545408a278988bbbea1",
+                     "url":  "mods/TeamsHUD-forge-1.20.1-4.jar"
+                 },
+                 {
+                     "fileName":  "WorldEditCUI-1.20+01 (1).jar",
+                     "size":  168681,
+                     "sha256":  "6e1edd597a62bd70b552925b0d97fcee4527d93300d107554aaf087b98348f09",
+                     "url":  "mods/WorldEditCUI-1.20%2B01%20%281%29.jar"
+                 },
+                 {
+                     "fileName":  "worldedit-mod-7.2.15.jar",
+                     "size":  5825402,
+                     "sha256":  "17db6b3e94f52d25426684663e1e1846823cbb7907f1c365ac329e5bc7bfaf2c",
+                     "url":  "mods/worldedit-mod-7.2.15.jar"
+                 },
+                 {
+                     "fileName":  "xaeroworldmap-forge-1.20.1-1.47.0.jar",
+                     "size":  1429424,
+                     "sha256":  "88c6d844163c95a94d92bc6d87d9011cc840bd6207c3099a81b113d4450a3f6b",
+                     "url":  "mods/xaeroworldmap-forge-1.20.1-1.47.0.jar"
+                 }
+             ],
+    "externalMods":  [
+
+                     ]
+}
