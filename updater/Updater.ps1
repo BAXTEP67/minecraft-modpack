@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 
 $settingsFile = Join-Path $root "settings.json"
@@ -233,7 +233,9 @@ Wait-Process -Id $oldPid -ErrorAction SilentlyContinue
 $settingsFile = Join-Path $root "settings.json"
 $settings = Get-Content $settingsFile -Raw -Encoding UTF8 | ConvertFrom-Json
 
-Move-Item (Join-Path $root "Updater_new.ps1") (Join-Path $root "Updater.ps1") -Force
+$content = Get-Content -LiteralPath (Join-Path $root "Updater_new.ps1") -Raw -Encoding UTF8
+Set-Content -LiteralPath (Join-Path $root "Updater.ps1") -Value $content -Encoding UTF8
+Remove-Item -LiteralPath (Join-Path $root "Updater_new.ps1") -Force
 
 $settings.updaterVersion = $version
 $settings | ConvertTo-Json -Depth 10 | Set-Content $settingsFile -Encoding UTF8
