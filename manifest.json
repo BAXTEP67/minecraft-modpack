@@ -1,10 +1,10 @@
 {
     "schemaVersion":  1,
-    "version":  "0.7.0",
+    "version":  "0.8.0",
     "minecraftVersion":  "1.20.1",
     "loader":  "Forge",
     "minimumUpdaterVersion":  "1.0.0",
-    "publishedAtUtc":  "2026-12-30T14:55:21.9036032Z",
+    "publishedAtUtc":  "2026-12-30T20:45:00.1789981Z",
     "mods":  [
                  {
                      "fileName":  "brimm-3.0.1.jar",
@@ -73,12 +73,6 @@
                      "url":  "mods/InventoryLock-forge-1_20_1-1_0.jar"
                  },
                  {
-                     "fileName":  "ironchest-1.20.1-14.4.4.jar",
-                     "size":  311290,
-                     "sha256":  "6bc75f288d2e8158d2e23c6881a1b341a894c38bab129ca0f20db6abd59d373f",
-                     "url":  "mods/ironchest-1.20.1-14.4.4.jar"
-                 },
-                 {
                      "fileName":  "jei-1.20.1-forge-15.62.0.219.jar",
                      "size":  2232177,
                      "sha256":  "e05b2427251d26fc6d15d7af65f918d0f00b4cc317ffa22e6d83c65d4ec8ead9",
@@ -101,12 +95,6 @@
                      "size":  40564,
                      "sha256":  "e4924d53e60c0a254500f1ab8a03172dc5d501218ae2bbb9b771747c0133506a",
                      "url":  "mods/mavicaddon-1.0.0.jar"
-                 },
-                 {
-                     "fileName":  "ping-monitor-1.0.0.jar",
-                     "size":  9310,
-                     "sha256":  "35738677209e56e8b655485f951b88f26488ab0a94dba2940ffc4292b523ce5c",
-                     "url":  "mods/ping-monitor-1.0.0.jar"
                  },
                  {
                      "fileName":  "radio-1.2.jar",
