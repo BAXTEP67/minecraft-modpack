@@ -1,10 +1,10 @@
 {
     "schemaVersion":  1,
-    "version":  "0.6.0",
+    "version":  "0.7.0",
     "minecraftVersion":  "1.20.1",
     "loader":  "Forge",
     "minimumUpdaterVersion":  "1.0.0",
-    "publishedAtUtc":  "2026-12-30T14:46:28.3799829Z",
+    "publishedAtUtc":  "2026-12-30T14:55:21.9036032Z",
     "mods":  [
                  {
                      "fileName":  "brimm-3.0.1.jar",
@@ -71,6 +71,12 @@
                      "size":  11209,
                      "sha256":  "fb467823bf7d4c2c681f4d0a0017d90ddc06bdf270c3d4b999a275b887cbb95d",
                      "url":  "mods/InventoryLock-forge-1_20_1-1_0.jar"
+                 },
+                 {
+                     "fileName":  "ironchest-1.20.1-14.4.4.jar",
+                     "size":  311290,
+                     "sha256":  "6bc75f288d2e8158d2e23c6881a1b341a894c38bab129ca0f20db6abd59d373f",
+                     "url":  "mods/ironchest-1.20.1-14.4.4.jar"
                  },
                  {
                      "fileName":  "jei-1.20.1-forge-15.62.0.219.jar",
