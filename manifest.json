@@ -1,10 +1,10 @@
 {
     "schemaVersion":  1,
-    "version":  "0.1.5",
+    "version":  "0.1.6",
     "minecraftVersion":  "1.20.1",
     "loader":  "Forge",
     "minimumUpdaterVersion":  "1.0.0",
-    "publishedAtUtc":  "2026-12-30T00:21:40.6068367Z",
+    "publishedAtUtc":  "2026-12-30T00:44:14.8309892Z",
     "mods":  [
                  {
                      "fileName":  "brimm-3.0.1.jar",
@@ -95,6 +95,12 @@
                      "size":  40564,
                      "sha256":  "e4924d53e60c0a254500f1ab8a03172dc5d501218ae2bbb9b771747c0133506a",
                      "url":  "mods/mavicaddon-1.0.0.jar"
+                 },
+                 {
+                     "fileName":  "ping-monitor-1.0.0.jar",
+                     "size":  9310,
+                     "sha256":  "35738677209e56e8b655485f951b88f26488ab0a94dba2940ffc4292b523ce5c",
+                     "url":  "mods/ping-monitor-1.0.0.jar"
                  },
                  {
                      "fileName":  "Realistic-Nametag-forge-1.20.1-1.2.1.jar",
