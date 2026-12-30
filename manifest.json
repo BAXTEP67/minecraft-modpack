@@ -1,10 +1,10 @@
 {
     "schemaVersion":  1,
-    "version":  "0.1.4",
+    "version":  "0.1.5",
     "minecraftVersion":  "1.20.1",
     "loader":  "Forge",
     "minimumUpdaterVersion":  "1.0.0",
-    "publishedAtUtc":  "2026-12-28T13:21:43.4791284Z",
+    "publishedAtUtc":  "2026-12-30T00:21:40.6068367Z",
     "mods":  [
                  {
                      "fileName":  "brimm-3.0.1.jar",
@@ -190,7 +190,7 @@
                      "fileName":  "WorldEditCUI-1.20+01 (1).jar",
                      "size":  168681,
                      "sha256":  "6e1edd597a62bd70b552925b0d97fcee4527d93300d107554aaf087b98348f09",
-                     "url":  "mods/WorldEditCUI-1.20%2B01%20%281%29.jar"
+                     "url":  "mods/WorldEditCUI-1.20%2B01%20(1).jar"
                  },
                  {
                      "fileName":  "worldedit-mod-7.2.15.jar",
@@ -203,12 +203,6 @@
                      "size":  1429424,
                      "sha256":  "88c6d844163c95a94d92bc6d87d9011cc840bd6207c3099a81b113d4450a3f6b",
                      "url":  "mods/xaeroworldmap-forge-1.20.1-1.47.0.jar"
-                 },
-                 {
-                     "fileName":  "concords_vehicles-1.15.0.jar",
-                     "size":  11428499,
-                     "sha256":  "c29b81807d5f4ab04e540b0b887978e95140ae774a935d29744d70813aec366a",
-                     "url": "mods/concords_vehicles-1.15.0.jar"
                  }
              ],
     "externalMods":  [
