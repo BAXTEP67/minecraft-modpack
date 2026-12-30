@@ -1,16 +1,22 @@
 {
     "schemaVersion":  1,
-    "version":  "0.1.9",
+    "version":  "0.1.10",
     "minecraftVersion":  "1.20.1",
     "loader":  "Forge",
     "minimumUpdaterVersion":  "1.0.0",
-    "publishedAtUtc":  "2026-12-30T01:17:00.9835087Z",
+    "publishedAtUtc":  "2026-12-30T10:53:10.6065665Z",
     "mods":  [
                  {
                      "fileName":  "brimm-3.0.1.jar",
                      "size":  9503462,
                      "sha256":  "4334f0945b87b096f740abff59e759da98a0170483c16c5255378964b5483699",
                      "url":  "mods/brimm-3.0.1.jar"
+                 },
+                 {
+                     "fileName":  "Camerapture-1.10.12+mc1.20.1-forge.jar",
+                     "size":  2157918,
+                     "sha256":  "d4e35231c00608f75a8155120d7e0457fae7181e2cb796f5844e550e921b04e2",
+                     "url":  "mods/Camerapture-1.10.12%2Bmc1.20.1-forge.jar"
                  },
                  {
                      "fileName":  "concord_deco-2.4.0.jar",
