@@ -1,10 +1,10 @@
 {
     "schemaVersion":  1,
-    "version":  "0.4.0",
+    "version":  "0.5.0",
     "minecraftVersion":  "1.20.1",
     "loader":  "Forge",
     "minimumUpdaterVersion":  "1.0.0",
-    "publishedAtUtc":  "2026-12-30T12:24:16.6793519Z",
+    "publishedAtUtc":  "2026-12-30T12:32:39.0269766Z",
     "mods":  [
                  {
                      "fileName":  "brimm-3.0.1.jar",
@@ -197,12 +197,6 @@
                      "size":  133740,
                      "sha256":  "a0afbc91c87e1389fdaae420ae7d8a54bcad7a9280fc6545408a278988bbbea1",
                      "url":  "mods/TeamsHUD-forge-1.20.1-4.jar"
-                 },
-                 {
-                     "fileName":  "visceral-1.20.1-1.1.2-simple.jar",
-                     "size":  5916880,
-                     "sha256":  "4eadee3fc7655c2dc6e925d0602d34384a5b474de1ea83c77297cbc259690e0f",
-                     "url":  "mods/visceral-1.20.1-1.1.2-simple.jar"
                  },
                  {
                      "fileName":  "WorldEditCUI-1.20+01 (1).jar",
