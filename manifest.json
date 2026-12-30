@@ -1,10 +1,10 @@
 {
     "schemaVersion":  1,
-    "version":  "0.5.0",
+    "version":  "0.6.0",
     "minecraftVersion":  "1.20.1",
     "loader":  "Forge",
     "minimumUpdaterVersion":  "1.0.0",
-    "publishedAtUtc":  "2026-12-30T12:32:39.0269766Z",
+    "publishedAtUtc":  "2026-12-30T14:46:28.3799829Z",
     "mods":  [
                  {
                      "fileName":  "brimm-3.0.1.jar",
@@ -161,12 +161,6 @@
                      "size":  28138,
                      "sha256":  "2d091f6c6ca2d7f42b8c1abbd109dbeededa4b9c7fdf9a651fef5cb5e5032de8",
                      "url":  "mods/teamoil-1.1.0.jar"
-                 },
-                 {
-                     "fileName":  "teamrank-forge-1.20.1-1.0.0.jar",
-                     "size":  152981,
-                     "sha256":  "d5f3df3947ff364a1138dcfa82dda79bfcf268e17e4ce483fbb4038e29fa6786",
-                     "url":  "mods/teamrank-forge-1.20.1-1.0.0.jar"
                  },
                  {
                      "fileName":  "teamscapture-1.1.0.jar",
