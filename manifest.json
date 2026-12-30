@@ -1,10 +1,10 @@
 {
     "schemaVersion":  1,
-    "version":  "0.2.0",
+    "version":  "0.3.0",
     "minecraftVersion":  "1.20.1",
     "loader":  "Forge",
     "minimumUpdaterVersion":  "1.0.0",
-    "publishedAtUtc":  "2026-12-30T10:57:54.2838677Z",
+    "publishedAtUtc":  "2026-12-30T11:52:07.9187959Z",
     "mods":  [
                  {
                      "fileName":  "brimm-3.0.1.jar",
@@ -103,10 +103,10 @@
                      "url":  "mods/ping-monitor-1.0.0.jar"
                  },
                  {
-                     "fileName":  "radio-1.0.jar",
-                     "size":  35582,
-                     "sha256":  "1ce291960837c17a6bdebde4ec8960ee9408d87a849fab2381d4216dc966154c",
-                     "url":  "mods/radio-1.0.jar"
+                     "fileName":  "radio-1.1.jar",
+                     "size":  36750,
+                     "sha256":  "cd14bce1844422ad7bfa3ded64e38aaa353e9cf06479fa566deec1c0de855d8d",
+                     "url":  "mods/radio-1.1.jar"
                  },
                  {
                      "fileName":  "Realistic-Nametag-forge-1.20.1-1.2.1.jar",
