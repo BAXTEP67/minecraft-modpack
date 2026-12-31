@@ -1,10 +1,10 @@
 {
     "schemaVersion":  1,
-    "version":  "0.8.0",
+    "version":  "0.9.0",
     "minecraftVersion":  "1.20.1",
     "loader":  "Forge",
     "minimumUpdaterVersion":  "1.0.0",
-    "publishedAtUtc":  "2026-12-30T20:45:00.1789981Z",
+    "publishedAtUtc":  "2026-12-31T17:23:30.8628974Z",
     "mods":  [
                  {
                      "fileName":  "brimm-3.0.1.jar",
@@ -32,8 +32,8 @@
                  },
                  {
                      "fileName":  "deathblack-1_0_0_2.jar",
-                     "size":  5767,
-                     "sha256":  "4c3c6ca736f46fcb4c473be1e5d4f897b2f5fed74985d62712f6939722fb2dcf",
+                     "size":  5856,
+                     "sha256":  "aa98d673fbbf6b08c77b993e5412d21a560b1baffa5acd3c80ceb309e3bc4e52",
                      "url":  "mods/deathblack-1_0_0_2.jar"
                  },
                  {
@@ -185,6 +185,12 @@
                      "size":  133740,
                      "sha256":  "a0afbc91c87e1389fdaae420ae7d8a54bcad7a9280fc6545408a278988bbbea1",
                      "url":  "mods/TeamsHUD-forge-1.20.1-4.jar"
+                 },
+                 {
+                     "fileName":  "visceral-1_20_1-1_1_2-simple.jar",
+                     "size":  6224147,
+                     "sha256":  "ae60844fe23a89afd4b37c780835406b1c4658f2a1fe2252869c2658c08411be",
+                     "url":  "mods/visceral-1_20_1-1_1_2-simple.jar"
                  },
                  {
                      "fileName":  "WorldEditCUI-1.20+01 (1).jar",
