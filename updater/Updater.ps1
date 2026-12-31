@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $settingsFile = Join-Path $root 'settings.json'
 try {
@@ -43,16 +43,17 @@ function Assert-Mod($mod) {
     if (-not $mod.url -or $mod.url -match '(^/|\.\.|\\|:|\?|#)') { throw 'Недопустимый путь к моду.' }
 }
 function Get-RemoteManifest {
-    try {
-        $manifest = Invoke-RestMethod -Uri "$(Get-BaseUrl)/$($settings.manifestPath)" -TimeoutSec 30
-        if ($manifest.minimumUpdaterVersion -and [version]$settings.updaterVersion -lt [version]$manifest.minimumUpdaterVersion) {
-            throw "Требуется апдейтер версии $($manifest.minimumUpdaterVersion) или новее."
-        }
-        if ($null -eq $manifest.mods) { throw 'В манифесте нет списка модов.' }
-        foreach ($mod in $manifest.mods) { Assert-Mod $mod }
-        Write-Host 'Связь с GitHub установлена!' -ForegroundColor Green
-        return $manifest
-    } catch { Write-Host "Ошибка манифеста: $_" -ForegroundColor Red; return $null }
+    $url = "https://api.github.com/repos/BAXTEP67/minecraft-modpack/contents/manifest.json?ref=main"
+
+    $headers = @{
+        Accept = "application/vnd.github.raw+json"
+        "User-Agent" = "ModSync"
+        "Cache-Control" = "no-cache"
+    }
+
+    $manifest = Invoke-RestMethod -Uri $url -Headers $headers -ErrorAction Stop
+
+    return $manifest
 }
 function Get-ModUrl($mod) { return "$(Get-BaseUrl)/$($mod.url)" }
 function Write-UpdateLog($message) {
@@ -76,15 +77,31 @@ function Remove-OldBackups($backupDir, $fileName) {
         Get-ChildItem -LiteralPath $backupDir -File | Where-Object { $_.Name.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -and $_.Name.EndsWith('.bak') -and $_.Name.Substring($prefix.Length) -match '^\d{8}-\d{6}-\d{3}\.bak$' } | Sort-Object Name -Descending | Select-Object -Skip $keep | Remove-Item -Force
     } catch { Write-Host "Предупреждение: очистка бэкапов: $_" -ForegroundColor Yellow }
 }
-function Download-Mod($mod) {
-    $tempFile = $null; $backup = $null; $destination = $null; $installStarted = $false
+function Get-Exclusions {
+    $path = Join-Path $settings.minecraftPath 'ModSync\exclude.txt'
+    if (Test-Path -LiteralPath $path -PathType Leaf) {
+        Get-Content -LiteralPath $path -Encoding UTF8 | ForEach-Object { $_.Trim() } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+    }
+}
+function Save-InstalledVersion($version) {
+    $dir = Join-Path $settings.minecraftPath 'ModSync'
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $path = Join-Path $dir 'installed-version.txt'
+    $temp = Join-Path $dir ([guid]::NewGuid().ToString('N') + '.tmp')
+    try {
+        Set-Content -LiteralPath $temp -Value $version -Encoding UTF8
+        Move-Item -LiteralPath $temp -Destination $path -Force
+    } finally { Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue }
+    Write-UpdateLog "Версия сборки: $version"
+}
+function Download-Mod($mod, $journal) {
+    $tempFile = $null
     try {
         Assert-Mod $mod
         $modsPath = Join-Path $settings.minecraftPath 'mods'
         $backupDir = Join-Path $settings.minecraftPath 'ModSync\backups'
         New-Item -ItemType Directory -Path $modsPath -Force | Out-Null
         $destination = Join-Path $modsPath $mod.fileName
-        # Временный файл на том же диске, что и mods.
         $tempFile = Join-Path $modsPath ('.modsync-' + [guid]::NewGuid().ToString('N') + '.tmp')
         $retries = Get-SettingNumber 'downloadRetries' 3
         $downloaded = $false
@@ -101,41 +118,50 @@ function Download-Mod($mod) {
             }
         }
         if (-not $downloaded) { throw 'Не удалось скачать и проверить файл.' }
+        $backup = $null
         if (Test-Path -LiteralPath $destination -PathType Leaf) {
             New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
             $backup = Join-Path $backupDir "$($mod.fileName).$(Get-Date -Format 'yyyyMMdd-HHmmss-fff').bak"
             Copy-Item -LiteralPath $destination -Destination $backup -ErrorAction Stop
             Write-Host 'Резервная копия создана.' -ForegroundColor Yellow
         }
-        $installStarted = $true
+        # Записываем состояние до изменения файла, чтобы откатить и текущий мод.
+        $journal.Add([pscustomobject]@{ Destination = $destination; Backup = $backup; FileName = $mod.fileName })
         Move-Item -LiteralPath $tempFile -Destination $destination -Force -ErrorAction Stop
         if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $mod.sha256) { throw 'Проверка установленного файла не пройдена.' }
         Write-Host "Мод установлен: $($mod.fileName)" -ForegroundColor Green
         Write-UpdateLog "Установлен: $($mod.fileName)"
-        if ($backup) { Remove-OldBackups $backupDir $mod.fileName }
         return $true
     } catch {
-        $reason = $_.Exception.Message
-        if ($installStarted) {
-            try {
-                if ($backup) { Copy-Item -LiteralPath $backup -Destination $destination -Force; Write-Host 'Исходный файл восстановлен.' -ForegroundColor Yellow }
-                elseif (Test-Path -LiteralPath $destination -PathType Leaf) { Remove-Item -LiteralPath $destination -Force }
-            } catch { Write-Host "Ошибка отката: $_. Бэкап: $backup" -ForegroundColor Red }
-        }
-        Write-Host "Ошибка установки: $reason" -ForegroundColor Red
-        Write-UpdateLog "Ошибка: $($mod.fileName) | $reason"
+        Write-Host "Ошибка установки $($mod.fileName): $_" -ForegroundColor Red
+        Write-UpdateLog "Ошибка: $($mod.fileName) | $_"
         return $false
     } finally {
         if ($tempFile) { Remove-Item -LiteralPath $tempFile -Force -ErrorAction SilentlyContinue }
     }
 }
+function Undo-Build($journal) {
+    $ok = $true
+    for ($i = $journal.Count - 1; $i -ge 0; $i--) {
+        $entry = $journal[$i]
+        try {
+            if ($entry.Backup) { Copy-Item -LiteralPath $entry.Backup -Destination $entry.Destination -Force -ErrorAction Stop }
+            elseif (Test-Path -LiteralPath $entry.Destination -PathType Leaf) { Remove-Item -LiteralPath $entry.Destination -Force -ErrorAction Stop }
+            Write-Host "Восстановлено: $($entry.FileName)" -ForegroundColor Yellow
+            Write-UpdateLog "Откат: $($entry.FileName)"
+        } catch {
+            $ok = $false
+            Write-Host "Ошибка отката: $($_). Бэкап: $($entry.Backup)" -ForegroundColor Red
+            Write-UpdateLog "Ошибка отката: $($entry.FileName) | $_"
+        }
+    }
+    return $ok
+}
 function Test-InstalledMods($manifest) {
     if ($null -eq $manifest) { $manifest = Get-RemoteManifest }
     if ($null -eq $manifest) { return }
     $modsPath = Join-Path $settings.minecraftPath 'mods'
-    $excludePath = Join-Path $settings.minecraftPath 'ModSync\exclude.txt'
-    $excluded = @()
-    if (Test-Path -LiteralPath $excludePath) { $excluded = @(Get-Content -LiteralPath $excludePath -Encoding UTF8 | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) }
+    $excluded = @(Get-Exclusions)
     $todo = @()
     foreach ($mod in $manifest.mods) {
         if ($excluded -contains $mod.fileName) { Write-Host "[ИСКЛЮЧЁН] $($mod.fileName)" -ForegroundColor DarkGray; continue }
@@ -148,6 +174,98 @@ function Test-InstalledMods($manifest) {
     }
     Write-Host "Требуют обновления: $($todo.Count)" -ForegroundColor Cyan
     return $todo
+}
+function Remove-ObsoleteMods($manifest) {
+    $modsPath = Join-Path $settings.minecraftPath 'mods'
+    $syncDir = Join-Path $settings.minecraftPath 'ModSync'
+    $backupDir = Join-Path $syncDir 'backups'
+    $listFile = Join-Path $syncDir 'installed-mods.json'
+    $excluded = @(Get-Exclusions)
+
+    if ($null -eq $manifest -or $null -eq $manifest.mods) {
+        throw 'Некорректный манифест.'
+    }
+
+    $current = @($manifest.mods | ForEach-Object {
+        $_.fileName
+    })
+
+    if ($current.Count -eq 0) {
+        throw 'Список модов пуст.'
+    }
+
+    # Старые моды, которые уже были удалены из сборки
+    $previous = @(
+        'radio-1.0.jar'
+        'visceral-1.20.1-1.1.2-simple.jar'
+        'radio-1.1.jar'
+    )
+
+    # Загружаем список предыдущей сборки
+    if (Test-Path -LiteralPath $listFile) {
+        $saved = Get-Content -LiteralPath $listFile -Raw -Encoding UTF8 |
+            ConvertFrom-Json
+
+        $previous += @($saved)
+    }
+
+    foreach ($name in ($previous | Select-Object -Unique)) {
+        if (-not $name -or
+            $name -match '[\\/:*?"<>|]' -or
+            -not $name.EndsWith('.jar')) {
+            continue
+        }
+
+        if ($current -contains $name -or
+            $excluded -contains $name) {
+            continue
+        }
+
+        $file = Join-Path $modsPath $name
+
+        if (Test-Path -LiteralPath $file -PathType Leaf) {
+            New-Item -ItemType Directory -Path $backupDir -Force |
+                Out-Null
+
+            $backup = Join-Path $backupDir "$name.$(Get-Date -Format 'yyyyMMdd-HHmmss-fff').bak"
+
+            Move-Item -LiteralPath $file -Destination $backup -ErrorAction Stop
+
+            Write-Host "[УДАЛЁН] $name -> backups" -ForegroundColor Yellow
+            Write-UpdateLog "Удалён из сборки: $name"
+
+            Remove-OldBackups $backupDir $name
+        }
+    }
+
+    # Сохраняем состав текущей сборки
+    New-Item -ItemType Directory -Path $syncDir -Force |
+        Out-Null
+
+    ConvertTo-Json -InputObject $current |
+        Set-Content -LiteralPath $listFile -Encoding UTF8
+}
+function Install-Build($manifest, $todo) {
+    $journal = New-Object 'System.Collections.Generic.List[object]'
+    try {
+        foreach ($mod in $todo) {
+            if (-not (Download-Mod $mod $journal)) { throw "Не удалось установить $($mod.fileName)" }
+        }
+        # Версия относится к модам манифеста с учётом исключений.
+        $remaining = @(Test-InstalledMods $manifest)
+        if ($remaining.Count -gt 0) { throw 'Итоговая проверка сборки не пройдена.' }
+        Remove-ObsoleteMods $manifest
+        Save-InstalledVersion $manifest.version
+    } catch {
+        Write-Host "Обновление не завершено: $_" -ForegroundColor Red
+        if (Undo-Build $journal) { Write-Host 'Изменения отменены.' -ForegroundColor Yellow }
+        else { Write-Host 'Откат выполнен не полностью. Проверь папку ModSync\backups.' -ForegroundColor Red }
+        return
+    }
+    foreach ($entry in $journal) {
+        if ($entry.Backup) { Remove-OldBackups (Split-Path -Parent $entry.Backup) $entry.FileName }
+    }
+    Write-Host "Сборка $($manifest.version) установлена." -ForegroundColor Green
 }
 function Get-UpdaterManifest {
     try { return Invoke-RestMethod -Uri "$(Get-BaseUrl)/updater-manifest.json" -TimeoutSec 30 }
@@ -215,14 +333,14 @@ while ($true) {
                 if ($null -ne $manifest) {
                     Write-Host "Версия сборки: $($manifest.version); модов: $($manifest.mods.Count)" -ForegroundColor Cyan
                     $todo = @(Test-InstalledMods $manifest)
-                    if ($todo.Count -eq 0) { Write-Host 'Сборка актуальна!' -ForegroundColor Green }
-                    else {
+                    if ($todo.Count -eq 0) {
+    Remove-ObsoleteMods $manifest
+    Save-InstalledVersion $manifest.version
+                        Write-Host 'Сборка актуальна (с учётом исключений)!' -ForegroundColor Green
+                    } else {
                         $confirm = Read-Host "Установить обновления ($($todo.Count))? (Д/Н)"
-                        if ($confirm -match '^(д|да|y|yes)$') {
-                            $success = 0; $failed = 0
-                            foreach ($mod in $todo) { if (Download-Mod $mod) { $success++ } else { $failed++ } }
-                            Write-Host "Итог: установлено $success, ошибок $failed" -ForegroundColor Cyan
-                        } else { Write-Host 'Установка отменена.' -ForegroundColor Yellow }
+                        if ($confirm -match '^(д|да|y|yes)$') { Install-Build $manifest $todo }
+                        else { Write-Host 'Установка отменена.' -ForegroundColor Yellow }
                     }
                 }
                 Pause-Menu
@@ -236,14 +354,16 @@ while ($true) {
             '4' {
                 $path = Join-Path $settings.minecraftPath 'ModSync\exclude.txt'
                 New-Item -ItemType Directory -Path (Split-Path -Parent $path) -Force | Out-Null
-                $excluded = @()
-                if (Test-Path -LiteralPath $path) { $excluded = @(Get-Content -LiteralPath $path -Encoding UTF8 | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) }
+                $excluded = @(Get-Exclusions)
                 Write-Host 'Исключения:' -ForegroundColor Cyan
                 if ($excluded.Count) { $excluded } else { Write-Host 'Список пуст.' }
                 $action = Read-Host '1 - Добавить, 2 - Удалить, Enter - Назад'
                 if ($action -eq '1') {
                     $name = (Read-Host 'Точное имя файла мода').Trim()
-                    if ($name -and $excluded -notcontains $name) { Add-Content -LiteralPath $path -Value $name -Encoding UTF8; Write-Host 'Добавлено.' }
+                    if ($name -and $excluded -notcontains $name) {
+                        @($excluded) + @($name) | Set-Content -LiteralPath $path -Encoding UTF8
+                        Write-Host 'Добавлено.'
+                    }
                 } elseif ($action -eq '2') {
                     $name = (Read-Host 'Имя файла для удаления').Trim()
                     if ($excluded -contains $name) {
@@ -254,7 +374,13 @@ while ($true) {
                 }
                 Pause-Menu
             }
-            '5' { Write-Host "ModSync Player`nВерсия: $($settings.updaterVersion)`nMinecraft: $($settings.minecraftPath)"; Pause-Menu }
+            '5' {
+                $versionFile = Join-Path $settings.minecraftPath 'ModSync\installed-version.txt'
+                $installedVersion = 'Не определена'
+                if (Test-Path -LiteralPath $versionFile -PathType Leaf) { $installedVersion = (Get-Content -LiteralPath $versionFile -Raw -Encoding UTF8).Trim() }
+                Write-Host "ModSync Player`nВерсия апдейтера: $($settings.updaterVersion)`nВерсия сборки: $installedVersion`nMinecraft: $($settings.minecraftPath)"
+                Pause-Menu
+            }
             '0' { exit 0 }
             default { Write-Host 'Неизвестный пункт.' -ForegroundColor Yellow; Pause-Menu }
         }
